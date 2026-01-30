@@ -5,26 +5,19 @@ Welcome to the **CupidFM** documentation! CupidFM is a powerful, terminal-based 
 ## Quick Links
 
 ### Getting Started
-- [Installation](Installation.md) - Build and install CupidFM
-- [Quick Start Guide](Quick-Start.md) - Get up and running in minutes
-- [Keyboard Shortcuts](Keyboard-Shortcuts.md) - Complete keybinding reference
+- [Installation](Installation.md) - Build and install CupidFM on your system
+- [Quick Start](Quick-Start.md) - Get up and running in just a few minutes
+- [Keyboard Shortcuts](Keyboard-Shortcuts.md) - Complete reference of all keybindings
 
-### Configuration
-- [Configuration Guide](Configuration.md) - Customize CupidFM to your needs
-- [Syntax Highlighting](Syntax-Highlighting.md) - Set up and customize code highlighting
-- [Custom Keybindings](Custom-Keybindings.md) - Remap keys to your preference
+### Configuration & Customization
+- [Configuration](Configuration.md) - Customize CupidFM through `~/.cupidfmrc`
+- [Syntax Highlighting](Syntax-Highlighting.md) - Set up and create custom syntax highlighting
+- [File Operations](File-Operations.md) - Comprehensive guide to file and directory operations
 
 ### Advanced Features
-- [Plugin System](Plugin-System.md) - Extend CupidFM with CupidScript
-- [CupidScript API](CupidScript-API.md) - Complete plugin API reference
-- [File Operations](File-Operations.md) - Copy, move, delete, and more
+- [Plugin System](Plugin-System.md) - Extend CupidFM with CupidScript plugins
 
-### Development
-- [Contributing](Contributing.md) - How to contribute to CupidFM
-- [Testing & Performance](Testing-and-Performance.md) - Test suite and benchmarks
-- [Architecture](Architecture.md) - Project structure and design
-
-## Features at a Glance
+## Features
 
 **Modern File Management**
 - Fast directory navigation with arrow keys
@@ -36,32 +29,26 @@ Welcome to the **CupidFM** documentation! CupidFM is a powerful, terminal-based 
 - Built-in support for C/C++, Bash, Markdown
 - Extensible with `.cupidconf` files
 - Monokai color scheme
-- Escape sequence highlighting
+- Advanced features: escape sequences, function calls, typedef detection
 
 **Plugin System**
 - CupidScript scripting language
-- Hooks for key events, directory changes
-- Rich API for file operations
+- Hooks for key events, directory changes, selection changes
+- Rich API for file operations, editor control, HTTP requests
 - Auto-loading from `~/.cupidfm/plugins/`
 
-**High Performance**
-- Optimized data structures
-- Lazy loading for large directories
-- Memory-safe (zero leaks)
-- Cold cache handling
-
 **File Operations**
-- Copy/cut/paste (Ctrl+C/X/V)
-- Rename (Ctrl+R)
+- Copy/cut/paste with Ctrl+C/X/V
+- Rename with Ctrl+R
 - Delete with confirmation (Ctrl+D)
-- Batch operations
-- Undo/redo support
+- Create files (Ctrl+N) and directories (Shift+N)
+- Edit files in built-in editor (Ctrl+E)
 
 ## System Requirements
 
-- **OS:** Linux (POSIX-compliant systems)
-- **Terminal:** Unicode and emoji support recommended
-- **Font:** Nerd Font for best icon display
+- **OS:** Linux or POSIX-compliant system (macOS, *BSD, WSL)
+- **Terminal:** Any modern terminal with Unicode support
+- **Font:** Nerd Font recommended for best icon display
 
 ## Quick Installation
 
@@ -71,7 +58,7 @@ sudo apt install build-essential libncurses-dev libmagic-dev libssl-dev \
                  zlib1g-dev libbz2-dev liblzma-dev xclip
 
 # Build
-./dev.sh
+make
 
 # Run
 ./cupidfm
@@ -87,11 +74,11 @@ See [Installation](Installation.md) for detailed instructions.
 
 ## Quick Tips
 
-💡 Press **F1** to exit  
-💡 Use **Tab** to switch between directory and preview panes  
-💡 Press **Ctrl+E** to edit files  
-💡 Press **Ctrl+F** for fuzzy search  
-💡 Use **Ctrl+O** to open the command console
+Press **F1** to exit  
+Use **Tab** to switch between directory and preview panes  
+Press **Ctrl+E** to edit files  
+Press **Ctrl+N** to create a new file  
+Press **Shift+N** to create a new directory
 
 ---
 
