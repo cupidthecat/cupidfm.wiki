@@ -2,8 +2,6 @@
 
 Welcome to the **CupidFM** documentation! CupidFM is a powerful, terminal-based file manager written in C, featuring syntax highlighting, plugin support, and advanced file operations.
 
-![CupidFM Preview](../img/preview2.png)
-
 ## Quick Links
 
 ### Getting Started
