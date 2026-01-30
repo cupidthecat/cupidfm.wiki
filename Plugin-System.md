@@ -274,23 +274,6 @@ Set cursor position.
 fm.editor_set_cursor(0, 0);  // Move to start
 ```
 
-#### `fm.editor_save()`
-Save current editor content.
-
-```cs
-fm.editor_save();
-fm.notify("File saved!");
-```
-
-#### `fm.editor_is_open()`
-Check if editor is open.
-
-```cs
-if (fm.editor_is_open()) {
-    fm.notify("Editor is active");
-}
-```
-
 ## Example Plugins
 
 ### Example 1: Auto-Logger
