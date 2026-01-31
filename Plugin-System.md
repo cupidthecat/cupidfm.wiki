@@ -130,7 +130,22 @@ fn on_selection_change(new_name, old_name) {
 
 ## CupidFM API (`fm.*`)
 
+This page contains a quick overview of the plugin API. The canonical, complete reference lives in `../CUPIDFM_CUPIDSCRIPT_API.md`.
+
 ### UI Functions
+
+| Function | Description |
+|----------|-------------|
+| `fm.notify(msg)` | Show a notification in the status bar |
+| `fm.status(msg)` | Alias for `fm.notify` |
+| `fm.popup(title, msg)` | Show a modal popup dialog |
+| `fm.console_print(msg)` / `fm.console(msg)` | Write a line to CupidFM’s in-app console |
+| `fm.prompt(title, initial)` | Prompt for text input; returns `string` or `nil` |
+| `fm.confirm(title, msg)` | Prompt yes/no; returns `bool` |
+| `fm.menu(title, items)` | Prompt menu; returns selected index or `-1` |
+| `fm.prompt_async(title, initial, cb)` | Async prompt (callback-based) |
+| `fm.confirm_async(title, msg, cb)` | Async confirm (callback-based) |
+| `fm.menu_async(title, items, cb)` | Async menu (callback-based) |
 
 #### `fm.notify(message)`
 Show a notification in the status bar.
@@ -156,75 +171,63 @@ if (filename) {
 }
 ```
 
-### Navigation Functions
+### Context, Navigation, and File Ops
 
-#### `fm.get_cwd()`
-Get current working directory.
-
-```cs
-let cwd = fm.get_cwd();
-fm.notify("Current dir: " + cwd);
-```
-
-#### `fm.set_cwd(path)`
-Change current directory.
-
-```cs
-fm.set_cwd("/tmp");
-```
-
-#### `fm.refresh()`
-Refresh the directory listing.
-
-```cs
-fm.refresh();  // Reload current directory
-```
-
-### File Operations
-
-#### `fm.get_selected()`
-Get the currently selected file/directory name.
-
-```cs
-let selected = fm.get_selected();
-fm.notify("Selected: " + selected);
-```
-
-#### `fm.get_selected_path()`
-Get the full path of selected file.
-
-```cs
-let path = fm.get_selected_path();
-fm.notify("Full path: " + path);
-```
-
-#### `fm.get_files()`
-Get list of all files in current directory.
-
-```cs
-let files = fm.get_files();
-for f in files {
-    print(f);
-}
-```
-
-#### `fm.file_exists(path)`
-Check if a file exists.
-
-```cs
-if (fm.file_exists("/tmp/test.txt")) {
-    fm.notify("File exists!");
-}
-```
+| Function | Description |
+|----------|-------------|
+| `fm.cwd()` | Current directory (left pane) |
+| `fm.selected_name()` | Currently selected name (or `""`) |
+| `fm.selected_path()` | Absolute path to selected entry |
+| `fm.selected_paths()` | List of selected paths (multi-select) |
+| `fm.entries()` | Visible directory listing as a list of maps |
+| `fm.cursor()` | Current cursor index (or `-1`) |
+| `fm.count()` | Count of visible entries |
+| `fm.pane()` | `"directory"` or `"preview"` |
+| `fm.search_active()` | Whether search UI is active |
+| `fm.search_query()` | Current search query text |
+| `fm.set_search(query)` | Set search query from script |
+| `fm.clear_search()` | Clear search query |
+| `fm.bind(key, func_name)` | Bind a key to a function |
+| `fm.key_name(code)` | Convert integer keycode to string name |
+| `fm.key_code(name)` | Convert key name string to integer code |
+| `fm.reload()` | Reload the directory listing / UI |
+| `fm.exit()` | Exit CupidFM |
+| `fm.cd(path)` | Change directory |
+| `fm.select(name)` | Select entry by name |
+| `fm.select_index(i)` | Select entry by index |
+| `fm.open_selected()` | Open the current selection |
+| `fm.enter_dir()` | Enter selected directory |
+| `fm.parent_dir()` | Go to parent directory |
+| `fm.copy(path, dst_dir)` | Copy file/dir |
+| `fm.move(path, dst_dir)` | Move file/dir |
+| `fm.rename(path, new_name)` | Rename file/dir |
+| `fm.delete(path)` | Delete file/dir |
+| `fm.mkdir(name_or_path)` | Create a directory |
+| `fm.touch(name_or_path)` | Create an empty file |
+| `fm.undo()` / `fm.redo()` | Undo/redo last file operation |
+| `fm.each_selected(fn_or_name)` | Iterate selected paths |
 
 ### Editor Functions
 
-#### `fm.editor_open(filepath)`
-Open a file in the editor.
-
-```cs
-fm.editor_open("/tmp/notes.txt");
-```
+| Function | Description |
+|----------|-------------|
+| `fm.editor_active()` | True if the built-in editor is open |
+| `fm.editor_get_path()` | Current editor file path (or `nil`) |
+| `fm.editor_line_count()` | Total lines in editor |
+| `fm.editor_get_cursor()` | Cursor `{line, col}` (1-indexed) |
+| `fm.editor_set_cursor(line, col)` | Set cursor (1-indexed) |
+| `fm.editor_get_selection()` | Selection bounds map (1-indexed) |
+| `fm.editor_get_content()` | Whole buffer as string |
+| `fm.editor_get_line(n)` / `fm.editor_get_lines(start, end)` | Read lines |
+| `fm.editor_insert_text(text)` | Insert at cursor |
+| `fm.editor_replace_text(...)` | Replace range |
+| `fm.editor_delete_range(...)` | Delete range |
+| `fm.editor_uppercase_selection()` | Uppercase selection |
+| `fm.editor_save()` | Save current editor file |
+| `fm.editor_save_as(path)` | Save to new path (updates editor path) |
+| `fm.editor_reload()` | Reload file from disk (may prompt discard) |
+| `fm.editor_close()` | Close editor (may prompt discard) |
+| `fm.editor_set_readonly(readonly)` | Enable/disable read-only mode |
 
 #### `fm.editor_get_path()`
 Get the currently open editor file path.
@@ -245,22 +248,15 @@ let lines = len(split(content, "\n"));
 fm.notify("File has " + str(lines) + " lines");
 ```
 
-#### `fm.editor_set_content(text)`
-Replace editor content.
-
-```cs
-fm.editor_set_content("New content\nLine 2\nLine 3");
-```
-
-#### `fm.editor_insert(text)`
+#### `fm.editor_insert_text(text)`
 Insert text at cursor position.
 
 ```cs
-fm.editor_insert("// TODO: ");
+fm.editor_insert_text("// TODO: ");
 ```
 
 #### `fm.editor_get_cursor()`
-Get cursor position `[line, column]`.
+Get cursor position `{line, col}` (1-indexed).
 
 ```cs
 let pos = fm.editor_get_cursor();
@@ -271,8 +267,40 @@ fm.notify("Cursor at line " + str(pos[0]));
 Set cursor position.
 
 ```cs
-fm.editor_set_cursor(0, 0);  // Move to start
+fm.editor_set_cursor(1, 1);  // Move to start (1-indexed)
 ```
+
+#### `fm.editor_save()`
+Save current editor content.
+
+```cs
+fm.editor_save();
+fm.notify("File saved!");
+```
+
+#### `fm.editor_active()`
+Check if editor is open.
+
+```cs
+if (fm.editor_active()) {
+    fm.notify("Editor is active");
+}
+```
+
+### Legacy API Names (Deprecated)
+
+Some older docs and plugins may use legacy names. Prefer the new names above:
+
+| Legacy | Use Instead |
+|--------|-------------|
+| `fm.get_cwd()` | `fm.cwd()` |
+| `fm.set_cwd(path)` | `fm.cd(path)` |
+| `fm.refresh()` | `fm.reload()` |
+| `fm.get_selected()` | `fm.selected_name()` |
+| `fm.get_selected_path()` | `fm.selected_path()` |
+| `fm.get_files()` | `fm.entries()` |
+| `fm.editor_is_open()` | `fm.editor_active()` |
+| `fm.editor_insert(text)` | `fm.editor_insert_text(text)` |
 
 ## Example Plugins
 
@@ -307,9 +335,9 @@ fn on_key(key) {
         let note = fm.prompt("Quick note:", "");
         if (note) {
             let filename = "note-" + str(time()) + ".txt";
-            let path = fm.get_cwd() + "/" + filename;
+            let path = fm.cwd() + "/" + filename;
             file_write(path, note);
-            fm.refresh();
+            fm.reload();
             fm.notify("Note saved: " + filename);
         }
         return true;
@@ -326,7 +354,7 @@ Show git status when entering directories:
 // git-status.cs
 fn on_dir_change(new_cwd, old_cwd) {
     let git_dir = new_cwd + "/.git";
-    if (fm.file_exists(git_dir)) {
+    if (file_exists(git_dir)) {
         // Run git status (using system command)
         let result = exec("git -C " + new_cwd + " status --short");
         if (result) {
@@ -350,20 +378,23 @@ fn on_key(key) {
         let replacement = fm.prompt("Replace with:", "");
         if (!replacement) return true;
         
-        let files = fm.get_files();
+        let entries = fm.entries();
         let count = 0;
         
-        for file in files {
-            if (contains(file, pattern)) {
-                let new_name = replace(file, pattern, replacement);
-                let old_path = fm.get_cwd() + "/" + file;
-                let new_path = fm.get_cwd() + "/" + new_name;
-                rename_file(old_path, new_path);
-                count = count + 1;
+        if (entries != nil) {
+            for e in entries {
+                if (e["is_dir"]) continue;
+                let name = e["name"];
+                if (contains(name, pattern)) {
+                    let new_name = replace(name, pattern, replacement);
+                    if (fm.rename(name, new_name)) {
+                        count = count + 1;
+                    }
+                }
             }
         }
         
-        fm.refresh();
+        fm.reload();
         fm.notify("Renamed " + str(count) + " files");
         return true;
     }
@@ -379,7 +410,7 @@ Auto-convert Markdown to HTML:
 // md-preview.cs
 fn on_selection_change(new_name, old_name) {
     if (ends_with(new_name, ".md")) {
-        let md_path = fm.get_selected_path();
+        let md_path = fm.selected_path();
         let html_path = replace(md_path, ".md", ".html");
         
         // Convert using pandoc (if installed)
@@ -520,4 +551,4 @@ fn on_load() {
 
 ---
 
-**Navigate:** [← Syntax Highlighting](Syntax-Highlighting.md) | [Next: CupidScript API →](CupidScript-API.md)
+**Navigate:** [← Syntax Highlighting](Syntax-Highlighting.md) | [CupidScript API Reference →](../CUPIDFM_CUPIDSCRIPT_API.md)
