@@ -266,7 +266,7 @@ CupidFM doesn't support conditional keybindings in the config file, but you can 
 ```cs
 // ~/.cupidfm/plugins/conditional-keys.cs
 fn on_key(key) {
-    let cwd = fm.get_cwd();
+    let cwd = fm.cwd();
     
     // Custom behavior in /tmp
     if (contains(cwd, "/tmp") && key == "d") {
