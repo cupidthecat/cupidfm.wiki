@@ -10,7 +10,11 @@ These fixes are proposed in pull requests. They are not yet on `main`.
 
 - [PR #23](https://github.com/cupidthecat/cupidfm/pull/23) preserves existing dangling symlinks during move, copy and paste. Paste skips occupied numbered names and rejects truncated paths or unexpected lookup errors.
 
-The pull requests are stacked: #19 depends on #16, and #21 depends on #19, and #23 depends on #21. Check each pull request for its latest CI result and merge status.
+- [PR #25](https://github.com/cupidthecat/cupidfm/pull/25) prevents trash-name collisions from overwriting earlier deleted entries and handles broken symlinks during delete and undo.
+- [PR #27](https://github.com/cupidthecat/cupidfm/pull/27) rejects pre-existing session trash paths that are symlinks, belong to another user, or allow group or other access. This does not prevent concurrent replacement by a process running as the same user.
+- [PR #29](https://github.com/cupidthecat/cupidfm/pull/29) validates editor range endpoints before accessing line buffers or subtracting from integer coordinates. Invalid delete and replace ranges leave content, cursor and dirty state unchanged.
+
+The pull requests are stacked in this order: #16, #19, #21, #23, #25, #27, #29. Check each pull request for its latest CI result and merge status.
 
 ## Cut warning for the current main branch
 
