@@ -46,13 +46,9 @@ The editor tests cover range validation, allocation failures, loading and save e
 
 These checks cover the tested paths. They do not establish that the whole application is free of memory errors or filesystem races.
 
-## Remaining limitations
+## Editor format and saving
 
-Saving still normalizes line endings and adds a final newline. Protecting the on-disk original against partial writes also remains unresolved; a replacement policy needs to account for permissions, symlinks and hard links.
-
-## Editor preservation in development builds
-
-The following changes are available in the editor-preservation development build and are not yet part of `main`:
+The current `main` source preserves file formatting and stages saves before replacing the destination:
 
 - The editor keeps each line's LF or CRLF separator, including mixed files, and preserves whether the last line has a newline. Empty files and lone carriage returns also round-trip without byte changes. New lines use the file's first separator style, unless pasted text explicitly supplies CRLF.
 - Saving writes to a private temporary file in the destination directory. Writing, flushing, metadata copying, file synchronization and close must succeed before the original is replaced. Failed Save As operations keep the previous editor path.
@@ -61,4 +57,4 @@ The following changes are available in the editor-preservation development build
 
 The destination directory must allow temporary-file creation. Saving checks for changes made while staging but does not lock out other writers or eliminate the final check/replace race. Power-loss durability of the directory entry is not guaranteed.
 
-The development tests cover byte preservation, editing and undo metadata, injected allocation and save failures, permissions, symlinks, hard links, competing destinations and temporary-file cleanup.
+The tests cover byte preservation, editing and undo metadata, injected allocation and save failures, permissions, symlinks, hard links, competing destinations and temporary-file cleanup.
