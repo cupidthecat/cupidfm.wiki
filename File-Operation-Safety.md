@@ -1,42 +1,34 @@
 # File operation safety
 
-## Audit fixes awaiting merge
+## Current main-branch warnings
 
-These fixes are proposed in pull requests. They are not yet on `main`.
+Cut moves files into temporary storage immediately. Quitting cleans that storage up, which can permanently delete files that have not been pasted. Until your build includes deferred cutting, copy valuable files, verify the destination, and then remove the original when you are ready.
 
-- [PR #16](https://github.com/cupidthecat/cupidfm/pull/16) passes filenames as process arguments instead of shell text, checks command exit status, and fixes linking against the bundled libraries.
-- [PR #19](https://github.com/cupidthecat/cupidfm/pull/19) leaves cut files in their original location until Paste succeeds. It also validates clipboard payloads and adds a length-delimited format for filenames containing tabs or newlines.
-- [PR #21](https://github.com/cupidthecat/cupidfm/pull/21) keeps paste and undo history valid when memory allocation fails. It checks filename copies and constructs replacement records before releasing existing records.
+The editor can change long lines, tabs, line endings and the final newline during loading and saving. Keep a backup of files whose exact formatting matters. A failed save can also leave the on-disk file partly written or truncated.
 
-- [PR #23](https://github.com/cupidthecat/cupidfm/pull/23) preserves existing dangling symlinks during move, copy and paste. Paste skips occupied numbered names and rejects truncated paths or unexpected lookup errors.
+## Development-build safeguards
 
-- [PR #25](https://github.com/cupidthecat/cupidfm/pull/25) prevents trash-name collisions from overwriting earlier deleted entries and handles broken symlinks during delete and undo.
-- [PR #27](https://github.com/cupidthecat/cupidfm/pull/27) rejects pre-existing session trash paths that are symlinks, belong to another user, or allow group or other access. This does not prevent concurrent replacement by a process running as the same user.
-- [PR #29](https://github.com/cupidthecat/cupidfm/pull/29) validates editor range endpoints before accessing line buffers or subtracting from integer coordinates. Invalid delete and replace ranges leave content, cursor and dirty state unchanged.
+The audit development build includes the safeguards below. They are not yet part of the default `main` build.
 
-- [PR #31](https://github.com/cupidthecat/cupidfm/pull/31) prepares editor insert and replacement text before changing the live buffer. Allocation failures preserve content, capacity, cursor and dirty state.
-
-- [PR #34](https://github.com/cupidthecat/cupidfm/pull/34) shares an allocation-safe loader between initial open and reload. It preserves long lines and tabs, rejects embedded NUL bytes and leaves the previous buffer intact on read or allocation failure.
-
-- [PR #35](https://github.com/cupidthecat/cupidfm/pull/35) routes keyboard Save through checked write handling and keyboard Enter through allocation-safe insertion. Failed saves no longer clear the dirty state or send a success notification, and optional stream cleanup is guarded.
-
-The pull requests are stacked in this order: #16, #19, #21, #23, #25, #27, #29, #31, #34, #35. Check each pull request for its latest CI result and merge status.
-
-## Cut warning for the current main branch
-
-Before the #19 fix, Cut moves files into temporary storage immediately. Quitting cleans that storage up, which can permanently delete files that have not been pasted. Avoid cutting valuable files on this version. Copy them, verify the destination, and then remove the original when you are ready.
-
-The fixed behavior records the source paths on the clipboard and moves files only during a successful paste. Closing CupidFM or replacing the clipboard before pasting leaves those source files in place.
+- File commands receive filenames as separate process arguments and check exit status before recording success.
+- Cut records source paths and moves files only during a successful paste. Closing the application or replacing the clipboard before pasting leaves those sources in place.
+- Clipboard validation rejects malformed paths and inconsistent names before starting file operations.
+- Move, copy and paste preserve occupied destination names, including dangling symlinks. Trash naming avoids overwriting earlier deleted entries.
+- Session trash paths must be real directories owned by the effective user, without group or other access. This does not prevent concurrent replacement by a process running as the same user.
+- Paste and undo history remain valid when allocation fails.
+- Invalid editor ranges leave content, cursor and dirty state unchanged. Failed insertion, replacement and reload operations preserve the existing buffer.
+- The editor loader preserves long lines and tabs and rejects embedded NUL bytes.
+- Keyboard saving checks write failures before clearing the dirty state or sending a success notification.
 
 ## Clipboard format
 
-The #19 branch writes `CUPIDFM_CLIP_V3` records with explicit path lengths. This preserves tabs and newlines in filenames. It accepts validated legacy V2 records, derives destination names from source paths, and rejects inconsistent names, parent-directory names, embedded NUL bytes and truncated payloads before starting file operations.
+The development build writes `CUPIDFM_CLIP_V3` records with explicit path lengths. This preserves tabs and newlines in filenames. It accepts validated legacy V2 records, derives destination names from source paths, and rejects inconsistent names, parent-directory names, embedded NUL bytes and truncated payloads.
 
-Clipboard access still requires `xclip` and a working X11 clipboard.
+Clipboard access requires `xclip` and a working X11 clipboard.
 
 ## Regression tests
 
-On the corresponding fix branch, run the default tests:
+The audit development build includes these checks in the default suite:
 
 ```sh
 make test
@@ -48,19 +40,17 @@ For file-command checks alone:
 make -C tests test-file-commands
 ```
 
-The history-allocation regression is included in #21:
+For history allocation failures:
 
 ```sh
 make -C tests test_history_allocations
 ./tests/test_history_allocations
 ```
 
-It injects failures into allocation and filename-copy calls, checks that existing history remains valid, and covers empty paste logs, single-item and multi-item undo replacements, direct cloning and self-cloning. CI builds and runs this test with AddressSanitizer and UndefinedBehaviorSanitizer.
+The editor tests cover range validation, allocation failures, loading and save errors. CI runs the focused regressions with AddressSanitizer and UndefinedBehaviorSanitizer.
 
-These checks cover the tested file-operation and history paths. They do not establish that the whole application is free of memory errors or filesystem races.
+These checks cover the tested paths. They do not establish that the whole application is free of memory errors or filesystem races.
 
-## Remaining editor findings
+## Remaining limitations
 
-[Issue #32](https://github.com/cupidthecat/cupidfm/issues/32) includes line-ending and final-newline preservation, which remain unresolved. PR #34 fixes the reproduced 1000-byte line splitting, tab conversion and reload buffer replacement failures.
-
-[Issue #33](https://github.com/cupidthecat/cupidfm/issues/33) tracks keyboard save error handling and protection of the on-disk original against partial writes. PR #35 addresses error reporting; protecting the original needs a replacement policy that accounts for permissions, symlinks and hard links.
+Saving still normalizes line endings and adds a final newline. Protecting the on-disk original against partial writes also remains unresolved; a replacement policy needs to account for permissions, symlinks and hard links.

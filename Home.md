@@ -14,7 +14,7 @@ Welcome to the **CupidFM** documentation! CupidFM is a powerful, terminal-based 
 - [Syntax Highlighting](Syntax-Highlighting.md) - Set up and create custom syntax highlighting
 - [File Operations](File-Operations.md) - Comprehensive guide to file and directory operations
 
-- [File operation safety](File-Operation-Safety.md) - Cut warning, proposed fixes, and regression tests
+- [File operation safety](File-Operation-Safety.md) - Known risks, development safeguards, and regression tests
 
 ### Advanced Features
 - [Plugin System](Plugin-System.md) - Extend CupidFM with CupidScript plugins
