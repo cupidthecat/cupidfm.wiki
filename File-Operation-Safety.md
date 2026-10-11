@@ -8,7 +8,9 @@ These fixes are proposed in pull requests. They are not yet on `main`.
 - [PR #19](https://github.com/cupidthecat/cupidfm/pull/19) leaves cut files in their original location until Paste succeeds. It also validates clipboard payloads and adds a length-delimited format for filenames containing tabs or newlines.
 - [PR #21](https://github.com/cupidthecat/cupidfm/pull/21) keeps paste and undo history valid when memory allocation fails. It checks filename copies and constructs replacement records before releasing existing records.
 
-The pull requests are stacked: #19 depends on #16, and #21 depends on #19. Check each pull request for its latest CI result and merge status.
+- [PR #23](https://github.com/cupidthecat/cupidfm/pull/23) preserves existing dangling symlinks during move, copy and paste. Paste skips occupied numbered names and rejects truncated paths or unexpected lookup errors.
+
+The pull requests are stacked: #19 depends on #16, and #21 depends on #19, and #23 depends on #21. Check each pull request for its latest CI result and merge status.
 
 ## Cut warning for the current main branch
 
