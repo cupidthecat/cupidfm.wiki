@@ -16,7 +16,11 @@ These fixes are proposed in pull requests. They are not yet on `main`.
 
 - [PR #31](https://github.com/cupidthecat/cupidfm/pull/31) prepares editor insert and replacement text before changing the live buffer. Allocation failures preserve content, capacity, cursor and dirty state.
 
-The pull requests are stacked in this order: #16, #19, #21, #23, #25, #27, #29, #31. Check each pull request for its latest CI result and merge status.
+- [PR #34](https://github.com/cupidthecat/cupidfm/pull/34) shares an allocation-safe loader between initial open and reload. It preserves long lines and tabs, rejects embedded NUL bytes and leaves the previous buffer intact on read or allocation failure.
+
+- [PR #35](https://github.com/cupidthecat/cupidfm/pull/35) routes keyboard Save through checked write handling and keyboard Enter through allocation-safe insertion. Failed saves no longer clear the dirty state or send a success notification, and optional stream cleanup is guarded.
+
+The pull requests are stacked in this order: #16, #19, #21, #23, #25, #27, #29, #31, #34, #35. Check each pull request for its latest CI result and merge status.
 
 ## Cut warning for the current main branch
 
@@ -57,4 +61,6 @@ These checks cover the tested file-operation and history paths. They do not esta
 
 ## Remaining editor findings
 
-[Issue #32](https://github.com/cupidthecat/cupidfm/issues/32) tracks long lines being split during loading, tab conversion and reload failure handling. A 1000-byte line was reproduced as four buffer lines. These loading problems are not fixed by the range and insertion changes above.
+[Issue #32](https://github.com/cupidthecat/cupidfm/issues/32) includes line-ending and final-newline preservation, which remain unresolved. PR #34 fixes the reproduced 1000-byte line splitting, tab conversion and reload buffer replacement failures.
+
+[Issue #33](https://github.com/cupidthecat/cupidfm/issues/33) tracks keyboard save error handling and protection of the on-disk original against partial writes. PR #35 addresses error reporting; protecting the original needs a replacement policy that accounts for permissions, symlinks and hard links.
