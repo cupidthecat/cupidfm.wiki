@@ -6,13 +6,15 @@ Welcome to the **CupidFM** documentation! CupidFM is a powerful, terminal-based 
 
 ### Getting Started
 - [Installation](Installation.md) - Build and install CupidFM on your system
-- [Quick Start](Quick-Start.md) - Get up and running in just a few minutes
+- [Quick Start](Quick-Start-Guide.md) - Get up and running in just a few minutes
 - [Keyboard Shortcuts](Keyboard-Shortcuts.md) - Complete reference of all keybindings
 
 ### Configuration & Customization
-- [Configuration](Configuration.md) - Customize CupidFM through `~/.cupidfmrc`
+- [Configuration](Configuration-Guide.md) - Customize CupidFM through `~/.cupidfmrc`
 - [Syntax Highlighting](Syntax-Highlighting.md) - Set up and create custom syntax highlighting
 - [File Operations](File-Operations.md) - Comprehensive guide to file and directory operations
+
+- [File operation safety](File-Operation-Safety.md) - Cut warning, proposed fixes, and regression tests
 
 ### Advanced Features
 - [Plugin System](Plugin-System.md) - Extend CupidFM with CupidScript plugins

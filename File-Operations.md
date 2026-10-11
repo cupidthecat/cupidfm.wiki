@@ -1,5 +1,7 @@
 # File Operations
 
+Warning: the current main branch can delete unpasted cut files when CupidFM exits. See [File operation safety](File-Operation-Safety.md) for the proposed fix and version-specific behavior.
+
 Comprehensive guide to file and directory operations in CupidFM.
 
 ## Basic Operations
