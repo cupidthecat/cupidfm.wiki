@@ -19,6 +19,7 @@ The audit development build includes the safeguards below. They are not yet part
 - Invalid editor ranges leave content, cursor and dirty state unchanged. Failed insertion, replacement and reload operations preserve the existing buffer.
 - The editor loader preserves long lines and tabs and rejects embedded NUL bytes.
 - Keyboard saving checks write failures before clearing the dirty state or sending a success notification.
+- Relative Save As paths use the current file's directory, including the filesystem root. Oversized destinations are rejected before opening.
 
 ## Clipboard format
 
