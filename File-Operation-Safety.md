@@ -14,7 +14,9 @@ These fixes are proposed in pull requests. They are not yet on `main`.
 - [PR #27](https://github.com/cupidthecat/cupidfm/pull/27) rejects pre-existing session trash paths that are symlinks, belong to another user, or allow group or other access. This does not prevent concurrent replacement by a process running as the same user.
 - [PR #29](https://github.com/cupidthecat/cupidfm/pull/29) validates editor range endpoints before accessing line buffers or subtracting from integer coordinates. Invalid delete and replace ranges leave content, cursor and dirty state unchanged.
 
-The pull requests are stacked in this order: #16, #19, #21, #23, #25, #27, #29. Check each pull request for its latest CI result and merge status.
+- [PR #31](https://github.com/cupidthecat/cupidfm/pull/31) prepares editor insert and replacement text before changing the live buffer. Allocation failures preserve content, capacity, cursor and dirty state.
+
+The pull requests are stacked in this order: #16, #19, #21, #23, #25, #27, #29, #31. Check each pull request for its latest CI result and merge status.
 
 ## Cut warning for the current main branch
 
@@ -52,3 +54,7 @@ make -C tests test_history_allocations
 It injects failures into allocation and filename-copy calls, checks that existing history remains valid, and covers empty paste logs, single-item and multi-item undo replacements, direct cloning and self-cloning. CI builds and runs this test with AddressSanitizer and UndefinedBehaviorSanitizer.
 
 These checks cover the tested file-operation and history paths. They do not establish that the whole application is free of memory errors or filesystem races.
+
+## Remaining editor findings
+
+[Issue #32](https://github.com/cupidthecat/cupidfm/issues/32) tracks long lines being split during loading, tab conversion and reload failure handling. A 1000-byte line was reproduced as four buffer lines. These loading problems are not fixed by the range and insertion changes above.
