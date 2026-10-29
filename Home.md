@@ -14,6 +14,7 @@ CupidFM is a terminal file manager with directory navigation, text and image pre
 - [File operations](File-Operations) and [file operation safety](File-Operation-Safety).
 - [Plugins](Plugin-System): hooks, file manager APIs, and editor access.
 - [Syntax highlighting](Syntax-Highlighting): language definitions.
+- [Performance](Performance): text preview read budgets and benchmark commands.
 - [Libraries and builds](Libraries-and-Builds): source pins, archive formats, Git status, and validation.
 
 Build with `make -j`, then run `./cupidfm` or `./cupidfm /path/to/directory`. Use F1 to exit with the default configuration.
