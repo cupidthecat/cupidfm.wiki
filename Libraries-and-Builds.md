@@ -1,0 +1,31 @@
+# Libraries and builds
+
+CupidFM keeps each project library in its own `lib/<name>/` folder. [`lib/sources.json`](https://github.com/cupidthecat/cupidfm/blob/main/lib/sources.json) records the upstream commit for each snapshot. Update the original library first, test it there, then refresh the snapshot and run CupidFM's integration tests.
+
+| Library | Purpose | Reference |
+| --- | --- | --- |
+| CupidArchive | Archive listing and compressed previews | [Wiki](https://github.com/cupidthecat/cupidarchive/wiki) |
+| CupidConf | Configuration parsing | [Wiki](https://github.com/cupidthecat/cupidconf/wiki) |
+| CupidGit | Working tree status against the index | [Wiki](https://github.com/cupidthecat/cupidgit/wiki) |
+| CupidImage | Image decoding and terminal rendering | [Repository](https://github.com/cupidthecat/cupidimage) |
+| CupidScript | Plugins and host APIs | [Wiki](https://github.com/cupidthecat/cupidscript/wiki) |
+
+## Archive previews
+
+CupidArchive detects the decoded container instead of relying on a filename extension alone. A ZIP inside gzip is displayed as an archive; a standalone gzip stream is displayed as a compressed file. Read errors are shown in the preview. Empty archives and the end of a scrolled listing have separate messages.
+
+Supported readers include TAR with GNU/PAX sparse variants, Store/Deflate ZIP with ZIP64 and local-header recovery, single-file 7z using Copy/LZMA1/LZMA2, and gzip/bzip2/xz wrappers. Multi-file, multi-folder, solid, encrypted, and multi-volume 7z archives remain unsupported. The preview displays at most 1,000 entries. Standalone compressed files show `?` while their decoded length is unknown.
+
+The original archive library provides extraction and resource limits. See its wiki for destination traversal, staged writes, partial extraction behavior, and unsupported formats.
+
+## Git indicators
+
+CupidGit reads SHA-1 Git indexes in versions 2, 3, and 4, including linked worktrees and repositories without an index yet. It refreshes the index when it changes and compares tracked content and executable modes. Symlinks retain their own path identity.
+
+These indicators compare the working tree against the index. They do not report staged changes against HEAD. Ignore rules, clean filters, and submodule aggregation are not implemented. Unsupported split/sparse-directory or SHA-256 indexes fail instead of producing invented status.
+
+## Build outputs and checks
+
+The application Makefile builds each static library from source. Output directories include a hash of the compiler and flags. Normal and sanitizer builds can coexist; `make clean` removes generated outputs.
+
+`make test` checks application behavior. `make test-libs` runs all bundled library suites. The terminal smoke test checks the CLI, plugin compatibility calls, and F1 shutdown. Hosted checks also build the full application with AddressSanitizer and UndefinedBehaviorSanitizer.

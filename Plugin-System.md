@@ -260,7 +260,7 @@ Get cursor position `{line, col}` (1-indexed).
 
 ```cs
 let pos = fm.editor_get_cursor();
-fm.notify("Cursor at line " + str(pos[0]));
+fm.notify("Cursor at line " + str(pos.line));
 ```
 
 #### `fm.editor_set_cursor(line, column)`
@@ -353,13 +353,9 @@ Show git status when entering directories:
 ```cs
 // git-status.cs
 fn on_dir_change(new_cwd, old_cwd) {
-    let git_dir = new_cwd + "/.git";
-    if (file_exists(git_dir)) {
-        // Run git status (using system command)
-        let result = exec("git -C " + new_cwd + " status --short");
-        if (result) {
-            fm.popup("Git Status", result);
-        }
+    let result = fm.exec("git", ["-C", new_cwd, "status", "--short"]);
+    if (result.code == 0 && len(result.stdout) > 0) {
+        fm.popup("Git status", result.stdout);
     }
 }
 ```
@@ -552,3 +548,35 @@ fn on_load() {
 ---
 
 **Navigate:** [← Syntax Highlighting](Syntax-Highlighting.md) | [CupidScript API Reference →](../CUPIDFM_CUPIDSCRIPT_API.md)
+
+
+## Process execution
+
+`fm.exec(command, arguments, options)` executes an argument vector. It returns a map with `stdout`, `stderr`, `code`, `signal`, `timed_out`, and `truncated`. Output is captured; arguments containing spaces remain single arguments.
+
+```cs
+let result = fm.exec("git", ["status", "--short"], {
+    cwd: fm.cwd(), timeout_ms: 5000, max_output: 262144
+});
+if (result.code == 0) { fm.notify(result.stdout); }
+else { fm.notify(result.stderr); }
+```
+
+The defaults are a 5,000 ms timeout and a 256 KiB output limit. An invalid `cwd` returns code 126 before executing the command. Check the result before using captured output.
+
+## Compatibility names
+
+The following documented names are aliases of the current API:
+
+| Alias | Current name |
+| --- | --- |
+| `fm.get_cwd` | `fm.cwd` |
+| `fm.set_cwd` | `fm.cd` |
+| `fm.refresh` | `fm.reload` |
+| `fm.get_selected` | `fm.selected_name` |
+| `fm.get_selected_path` | `fm.selected_path` |
+| `fm.get_files` | `fm.entries` |
+| `fm.editor_is_open` | `fm.editor_active` |
+| `fm.editor_insert` | `fm.editor_insert_text` |
+
+A plugin may reload the directory during `on_load`; the selected name is retained by the application and resynchronized before the next plugin context update.

@@ -116,8 +116,11 @@ KEY_NPAGE       # Page Down
 ### Function Keys
 
 ```ini
-F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12
+F1, F2, ... F63
+KEY_F(1), KEY_F(2), ... KEY_F(63)
 ```
+
+Function numbers must be 1 through 63, with no trailing characters. Names such as `KEY_SLEFT`, `KEY_SRIGHT`, `KEY_SHOME`, and `KEY_SEND` retain their named Shift-key bindings when saved.
 
 ### Control Keys
 
