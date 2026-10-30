@@ -40,4 +40,10 @@ python3 tools/verify_library_sources.py
 
 To also check the pinned commits against local upstream clones, pass `--upstream-root /path/to/library-clones`. The clone folder names must match the library names in `lib/sources.json`.
 
-All five libraries and CupidFM use the requested LLVM-based `.clang-format` settings with clang-format 18. Library formatting is applied upstream, then copied here with the matching source pin. CupidImage's update consists of formatting and text line-ending normalization; decoder and PDF behavior are unchanged. See [Development](Development) for the formatter command.
+All five libraries and CupidFM share the requested LLVM-based `.clang-format` settings. CupidFM and four libraries use clang-format 18; CupidImage pins its formatter version in `.clang-format-version` (23.1.3 for this snapshot). Library formatting is applied upstream, then copied here with the matching source pin. CupidImage now includes its merged decoder/conformance update and the output-equivalent Sixel optimization. CupidFM keeps the complete upstream tree, including the reorganized codec folders and tests. See [Development](Development) for the formatter command.
+
+## Image preview integration
+
+CupidFM fits images to the pixel viewport, retains bounded thumbnails/encoded output, and invalidates file/geometry/repaint changes. Kitty uploads use a dedicated image ID and no longer send full-resolution pixels for a small pane. ANSI preserves the character-cell aspect ratio. Sixel output keeps its colors and dithering while avoiding a duplicate nearest-palette pass upstream.
+
+The build watches nested library C files and headers. `python3 tests/test_library_dependencies.py` verifies that those edits invalidate the built archive. See [Performance](Performance) for the paired PTY workload and [Development](Development) for memory budgets and invalidation behavior.

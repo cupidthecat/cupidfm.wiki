@@ -584,3 +584,5 @@ Every queued movement still reaches `on_key`. Repaints can be combined within a 
 The HTTP helpers block while connecting, sending, and reading. Child processes launched with `fm.exec` also hold the current hook until they finish. Avoid this work in selection or cursor callbacks; bind an explicit command when the user should start it. CupidFM preserves queued keys through slow hooks, but drawing waits for the hook to return.
 
 See the [source API reference](https://github.com/cupidthecat/cupidfm/blob/main/CUPIDFM_CUPIDSCRIPT_API.md) for editor callbacks and checked-in examples, and [HTTP/TLS behavior](https://github.com/cupidthecat/cupidscript/wiki/HTTP-and-TLS) for network limits and tests.
+
+`fm.info(path)` and `fm.entries()` return owned MIME strings. The host copies cached MIME results while their temporary buffers remain alive. The file-info and entry-listing paths are covered by a real-file regression under sanitizers.
