@@ -380,4 +380,4 @@ const int BUFFER_LEN = 256;  // BUFFER_LEN highlighted
 
 ---
 
-**Navigate:** [← Configuration](Configuration.md) | [Next: Plugin System →](Plugin-System.md)
+**Navigate:** [← Configuration](Configuration-Guide) | [Next: Plugin System →](Plugin-System)

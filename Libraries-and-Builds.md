@@ -14,7 +14,7 @@ CupidFM keeps each project library in its own `lib/<name>/` folder. [`lib/source
 
 CupidArchive detects the decoded container instead of relying on a filename extension alone. A ZIP inside gzip is displayed as an archive; a standalone gzip stream is displayed as a compressed file. Read errors are shown in the preview. Empty archives and the end of a scrolled listing have separate messages.
 
-Supported readers include TAR with GNU/PAX sparse variants, Store/Deflate ZIP with ZIP64 and local-header recovery, single-file 7z using Copy/LZMA1/LZMA2, and gzip/bzip2/xz wrappers. Multi-file, multi-folder, solid, encrypted, and multi-volume 7z archives remain unsupported. The preview displays at most 1,000 entries. Standalone compressed files show `?` while their decoded length is unknown.
+Supported readers include TAR with GNU/PAX sparse variants, Store/Deflate ZIP with ZIP64 and local-header recovery, multi-file and solid 7z using one Copy/LZMA1/LZMA2 coder per folder, and gzip/bzip2/xz wrappers. 7z encryption, multiple volumes, coder/filter chains, anti-items, and Unix special-file records remain unsupported. The preview displays at most 1,000 entries. Standalone compressed files show `?` while their decoded length is unknown.
 
 The original archive library provides extraction and resource limits. See its wiki for destination traversal, staged writes, partial extraction behavior, and unsupported formats.
 

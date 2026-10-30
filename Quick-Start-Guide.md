@@ -219,23 +219,23 @@ The `!` prefix runs external commands.
 A: Press `F1` (or change `key_exit` in `~/.cupidfmrc`)
 
 **Q: Files aren't highlighted**  
-A: Ensure syntax files are in `~/.cupidfm/syntax/` (see [Syntax Highlighting](Syntax-Highlighting.md))
+A: Ensure syntax files are in `~/.cupidfm/syntax/` (see [Syntax Highlighting](Syntax-Highlighting))
 
 **Q: Clipboard doesn't work**  
 A: Install `xclip`: `sudo apt install xclip`
 
 **Q: Can't see emoji icons**  
-A: Install a Nerd Font and configure your terminal (see [Installation](Installation.md))
+A: Install a Nerd Font and configure your terminal (see [Installation](Installation))
 
 ## Next Steps
 
 Now that you know the basics:
 
-- [Keyboard Shortcuts](Keyboard-Shortcuts.md) - Complete reference
-- [Configuration](Configuration.md) - Customize everything
-- [Syntax Highlighting](Syntax-Highlighting.md) - Set up code highlighting
-- [Plugin System](Plugin-System.md) - Extend with CupidScript
+- [Keyboard Shortcuts](Keyboard-Shortcuts) - Complete reference
+- [Configuration](Configuration-Guide) - Customize everything
+- [Syntax Highlighting](Syntax-Highlighting) - Set up code highlighting
+- [Plugin System](Plugin-System) - Extend with CupidScript
 
 ---
 
-**Navigate:** [← Installation](Installation.md) | [Next: Keyboard Shortcuts →](Keyboard-Shortcuts.md)
+**Navigate:** [← Installation](Installation) | [Next: Keyboard Shortcuts →](Keyboard-Shortcuts)

@@ -1,6 +1,6 @@
 # File Operations
 
-Warning: the current main branch can delete unpasted cut files when CupidFM exits. See [File operation safety](File-Operation-Safety.md) for the proposed fix and version-specific behavior.
+Warning: the current main branch can delete unpasted cut files when CupidFM exits. See [File operation safety](File-Operation-Safety) for the proposed fix and version-specific behavior.
 
 Comprehensive guide to file and directory operations in CupidFM.
 
@@ -396,4 +396,4 @@ Prefix with `!` to run shell commands:
 
 ---
 
-**Navigate:** [← Plugin System](Plugin-System.md) | [Next: Testing & Performance →](Testing-and-Performance.md)
+**Navigate:** [← Plugin System](Plugin-System) | [Next: Testing & Performance →](Performance)

@@ -418,4 +418,4 @@ grep -v '^#' ~/.cupidfmrc | grep -v '^$'
 
 ---
 
-**Navigate:** [← Keyboard Shortcuts](Keyboard-Shortcuts.md) | [Next: File Operations →](File-Operations.md)
+**Navigate:** [← Keyboard Shortcuts](Keyboard-Shortcuts) | [Next: File Operations →](File-Operations)

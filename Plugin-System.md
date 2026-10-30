@@ -244,8 +244,8 @@ Get entire editor content.
 
 ```cs
 let content = fm.editor_get_content();
-let lines = len(split(content, "\n"));
-fm.notify("File has " + str(lines) + " lines");
+let lines = len(str_split(content, "\n"));
+fm.notify("File has " + to_str(lines) + " lines");
 ```
 
 #### `fm.editor_insert_text(text)`
@@ -260,7 +260,7 @@ Get cursor position `{line, col}` (1-indexed).
 
 ```cs
 let pos = fm.editor_get_cursor();
-fm.notify("Cursor at line " + str(pos.line));
+fm.notify("Cursor at line " + to_str(pos.line));
 ```
 
 #### `fm.editor_set_cursor(line, column)`
@@ -306,7 +306,7 @@ Some older docs and plugins may use legacy names. Prefer the new names above:
 
 ### Example 1: Auto-Logger
 
-Log every directory you visit:
+Log directory changes in the in-app console:
 
 ```cs
 // logger.cs
@@ -315,12 +315,7 @@ fn on_load() {
 }
 
 fn on_dir_change(new_cwd, old_cwd) {
-    let logfile = "/tmp/cupidfm-history.log";
-    let timestamp = str(time());
-    let entry = timestamp + " | " + new_cwd + "\n";
-    
-    // Append to log file (using CupidScript I/O)
-    file_append(logfile, entry);
+    fm.console(to_str(unix_ms()) + " | " + new_cwd);
 }
 ```
 
@@ -334,11 +329,12 @@ fn on_key(key) {
     if (key == "n") {
         let note = fm.prompt("Quick note:", "");
         if (note) {
-            let filename = "note-" + str(time()) + ".txt";
+            let filename = "note-" + to_str(unix_ms()) + ".txt";
             let path = fm.cwd() + "/" + filename;
-            file_write(path, note);
-            fm.reload();
-            fm.notify("Note saved: " + filename);
+            if (write_file(path, note)) {
+                fm.reload();
+                fm.notify("Note saved: " + filename);
+            } else { fm.notify("Unable to write note"); }
         }
         return true;
     }
@@ -382,7 +378,7 @@ fn on_key(key) {
                 if (e["is_dir"]) continue;
                 let name = e["name"];
                 if (contains(name, pattern)) {
-                    let new_name = replace(name, pattern, replacement);
+                    let new_name = str_replace(name, pattern, replacement);
                     if (fm.rename(name, new_name)) {
                         count = count + 1;
                     }
@@ -391,30 +387,29 @@ fn on_key(key) {
         }
         
         fm.reload();
-        fm.notify("Renamed " + str(count) + " files");
+        fm.notify("Renamed " + to_str(count) + " files");
         return true;
     }
     return false;
 }
 ```
 
-### Example 5: Markdown Preview
+### Example 5: Markdown conversion
 
-Auto-convert Markdown to HTML:
+Convert the selected Markdown file with F9. Running an external converter on every selection change would delay scrolling.
 
 ```cs
-// md-preview.cs
-fn on_selection_change(new_name, old_name) {
-    if (ends_with(new_name, ".md")) {
-        let md_path = fm.selected_path();
-        let html_path = replace(md_path, ".md", ".html");
-        
-        // Convert using pandoc (if installed)
-        let cmd = "pandoc -o " + html_path + " " + md_path;
-        exec(cmd);
-        
-        fm.notify("Converted to HTML");
+// md-convert.cs
+fn on_key(key) {
+    if (key == "F9" && ends_with(fm.selected_name(), ".md")) {
+        let input = fm.selected_path();
+        let output = substr(input, 0, len(input) - 3) + ".html";
+        let result = fm.exec("pandoc", ["-o", output, input]);
+        if (result.code == 0) { fm.notify("Converted to HTML"); }
+        else { fm.notify(result.stderr); }
+        return true;
     }
+    return false;
 }
 ```
 
@@ -461,9 +456,9 @@ for item in list {
 
 ```cs
 len(str)           // Length
-split(str, delim)  // Split into list
+str_split(str, delim)  // Split into list
 contains(str, sub) // Check substring
-replace(str, old, new)  // Replace
+str_replace(str, old, new)  // Replace
 starts_with(str, prefix)
 ends_with(str, suffix)
 ```
@@ -471,26 +466,25 @@ ends_with(str, suffix)
 ### File I/O
 
 ```cs
-file_read(path)         // Read file
-file_write(path, content)  // Write file
-file_append(path, content) // Append
-file_exists(path)       // Check exists
+read_file(path)         // Read file
+write_file(path, content)  // Write file
+exists(path)       // Check exists
 ```
 
 ### System Commands
 
 ```cs
-exec(command)  // Run shell command, return output
+let result = fm.exec("git", ["status", "--short"]);
+if (result.code == 0) { fm.console(result.stdout); }
 ```
 
 ## Debugging Plugins
 
-### Print to Log
+### Console logging
 
 ```cs
 fn on_load() {
-    print("Plugin loaded");  // Prints to log.txt
-    print("Debug value: " + str(variable));
+    fm.console("Plugin loaded");
 }
 ```
 
@@ -499,8 +493,7 @@ fn on_load() {
 ```cs
 fn on_key(key) {
     try {
-        // Your code
-        risky_operation();
+        throw "Example error";
     } catch (err) {
         fm.popup("Error", err);
     }
@@ -547,7 +540,7 @@ fn on_load() {
 
 ---
 
-**Navigate:** [← Syntax Highlighting](Syntax-Highlighting.md) | [CupidScript API Reference →](../CUPIDFM_CUPIDSCRIPT_API.md)
+**Navigate:** [← Syntax Highlighting](Syntax-Highlighting) | [CupidScript API reference](https://github.com/cupidthecat/cupidfm/blob/main/CUPIDFM_CUPIDSCRIPT_API.md)
 
 
 ## Process execution
@@ -580,3 +573,14 @@ The following documented names are aliases of the current API:
 | `fm.editor_insert` | `fm.editor_insert_text` |
 
 A plugin may reload the directory during `on_load`; the selected name is retained by the application and resynchronized before the next plugin context update.
+
+
+## Scrolling behavior
+
+Every queued movement still reaches `on_key`. Repaints can be combined within a 16 ms budget, and slow frames or resize events do not discard pending keys. Text previews reuse a bounded line index, and MIME classification reuses results while file metadata remains valid. See [Performance](Performance) for the regression workloads and measurements.
+
+## Work in plugin hooks
+
+The HTTP helpers block while connecting, sending, and reading. Child processes launched with `fm.exec` also hold the current hook until they finish. Avoid this work in selection or cursor callbacks; bind an explicit command when the user should start it. CupidFM preserves queued keys through slow hooks, but drawing waits for the hook to return.
+
+See the [source API reference](https://github.com/cupidthecat/cupidfm/blob/main/CUPIDFM_CUPIDSCRIPT_API.md) for editor callbacks and checked-in examples, and [HTTP/TLS behavior](https://github.com/cupidthecat/cupidscript/wiki/HTTP-and-TLS) for network limits and tests.

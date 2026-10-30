@@ -276,4 +276,4 @@ edit_redo=^Y
 
 ---
 
-**Navigate:** [← Quick Start](Quick-Start.md) | [Next: Configuration →](Configuration.md)
+**Navigate:** [← Quick Start](Quick-Start-Guide) | [Next: Configuration →](Configuration-Guide)
