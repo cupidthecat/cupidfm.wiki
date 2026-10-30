@@ -29,3 +29,15 @@ These indicators compare the working tree against the index. They do not report 
 The application Makefile builds each static library from source. Output directories include a hash of the compiler and flags. Normal and sanitizer builds can coexist; `make clean` removes generated outputs.
 
 `make test` checks application behavior. `make test-libs` runs all bundled library suites. The terminal smoke test checks the CLI, plugin compatibility calls, and F1 shutdown. Hosted checks also build the full application with AddressSanitizer and UndefinedBehaviorSanitizer.
+
+## Source verification and formatting
+
+Each pin records the upstream commit and root Git tree hash. CI checks the committed library directories against those tree hashes without fetching dependencies. The comparison covers file names, contents, modes, and symlinks, including extra tracked files. Generated binaries and Python caches belong in local build outputs.
+
+```sh
+python3 tools/verify_library_sources.py
+```
+
+To also check the pinned commits against local upstream clones, pass `--upstream-root /path/to/library-clones`. The clone folder names must match the library names in `lib/sources.json`.
+
+All five libraries and CupidFM use the requested LLVM-based `.clang-format` settings with clang-format 18. Library formatting is applied upstream, then copied here with the matching source pin. CupidImage's update consists of formatting and text line-ending normalization; decoder and PDF behavior are unchanged. See [Development](Development) for the formatter command.
