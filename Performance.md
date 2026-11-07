@@ -86,3 +86,7 @@ Pass `--baseline /path/to/cupidfm` for a paired comparison. The recorded baselin
 Values are medians from three optimized runs on the same WSL host. The updated build includes CupidImage's merged decoder/conformance update and the output-equivalent Sixel optimization. ANSI now fills the correct character-cell aspect ratio, so its output is larger. Its first output is about 2 ms later in this workload while total CPU work is lower. Kitty sends fewer pixels, and returning to an unchanged Sixel image reuses its encoded output.
 
 A separate Sixel encoder comparison is described in the [upstream performance notes](https://github.com/cupidthecat/cupidimage/blob/main/docs/terminal-performance.md). Its output-equivalence tests preserve colors and dithering, including allocation-failure fallback.
+
+## Browser input and startup
+
+See [browser responsiveness](Browser-Responsiveness) for the repeatable PTY benchmark, configuration lookup changes, syntax startup costs, and one-press search dismissal.
