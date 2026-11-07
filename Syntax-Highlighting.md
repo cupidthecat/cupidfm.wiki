@@ -1,383 +1,90 @@
-# Syntax Highlighting
+# Syntax highlighting
 
-CupidFM features a powerful and extensible syntax highlighting system for the built-in text editor and preview pane.
+This guide covers [feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements).
 
-## Overview
+CupidFM ships 158 commented CupidConf definitions. They cover filename and content detection,
+ordered regex patterns, nested regions, escaped delimiters, delimiter colors, and embedded
+languages. The editor and text previews use the same C engine and physical-line state.
 
-Syntax highlighting enhances code readability by applying different colors to:
-- Keywords (control flow, loops)
-- Types and type declarations
-- Strings and character literals
-- Comments (line and block)
-- Numbers (decimal, hex, binary, octal)
-- Operators (+, -, *, /, etc.)
-- Function calls
-- Escape sequences in strings
-- Labels and constants
-- Preprocessor directives
+## Installation and overrides
 
-## Built-in Language Support
+Running the binary from the checkout loads the adjacent syntax directory automatically.
+install.sh installs the definitions and their license in /usr/share/cupidfm/syntax.
+No first-run download or manual copy is needed.
 
-CupidFM includes syntax definitions for:
+Definitions in ~/.cupidfm/syntax take precedence. A definition with the same language name
+replaces the bundled definition. Legacy keyword-list definitions remain supported.
+CUPIDFM_SYNTAX_DIR adds a directory after the user directory and before bundled directories.
 
-| Language | Extensions | Features |
-|----------|------------|----------|
-| **C/C++** | `.c`, `.h`, `.cpp`, `.hpp`, `.cc`, `.cxx` | Full C89-C23, C++98-C++23 support |
-| **Bash** | `.sh`, `.bash` | Shell scripts and builtins |
-| **Markdown** | `.md`, `.markdown` | Headings, lists, code blocks |
+Search order is the user directory, the optional environment directory, the executable's
+adjacent syntax directory, /usr/local/share/cupidfm/syntax, then /usr/share/cupidfm/syntax.
+Filename matches take precedence over header and content detection. Content detection reads
+at most 64 KiB from a regular file and does not read FIFOs or devices.
 
-## Quick Setup
+## Rules
 
-### 1. Create Syntax Directory
+Regex values use single quotes. Backslashes, comment characters, leading/trailing spaces,
+and a leading tilde stay literal. Write two single quotes to include one quote.
 
-```bash
-mkdir -p ~/.cupidfm/syntax
-```
+    format=2
+    name='example'
 
-### 2. Install Syntax Files
+    # Detection.
+    detect.filename='\.example$'
 
-Copy the provided syntax files:
+    # Region 0: comments continue until their closing delimiter.
+    rule.0.parent=-1
+    rule.0.group='comment'
+    rule.0.start='/\*'
+    rule.0.end='\*/'
 
-```bash
-cp c.cupidconf ~/.cupidfm/syntax/
-cp bash.cupidconf ~/.cupidfm/syntax/
-cp md.cupidconf ~/.cupidfm/syntax/
-```
+    # Pattern 1: a nested reminder inside the comment.
+    rule.1.parent=0
+    rule.1.group='todo'
+    rule.1.match='\b(TODO|FIXME)\b'
 
-### 3. Restart CupidFM
+    rules=2
 
-```bash
-./cupidfm
-```
+Parent -1 means the root. A region's children point to its rule number. Patterns have a
+match expression; regions have start/end expressions and may add skip and limit-group.
+Skip expressions mask escaped text when finding delimiters. Limit-group selects the
+delimiter style. Later patterns override earlier patterns. Included language rules are
+expanded after local rules, so installed files are self-contained.
 
-Syntax highlighting will now be active for supported file types!
+The C engine carries region identity between lines, including text beyond a clipped viewport.
+It uses GLib's UTF-8 regex matcher. Traversal is bounded for malformed or cyclic zero-width
+rules; nesting beyond 128 simultaneous traversal calls is limited.
 
-## Syntax Features
+## Colors
 
-### Advanced Highlighting
+The default foreground palette follows the bundled group styles. Groups inherit their parent
+style, with overrides such as constant.string, constant.string.char, symbol.tag, and type.extended.
+Explicit bold styles are retained where defined.
 
-The syntax highlighter automatically detects:
+Highlighting keeps the terminal's default background. It does not redefine the terminal palette.
+Direct-color terminals use RGB values when ncurses exposes direct colors; 256-color and basic
+terminals use the nearest available foreground color.
 
-1. **Keywords** - Control flow (`if`, `for`, `while`) highlighted in bold orange
-2. **Types** - Type declarations (`int`, `char`, `struct`) in green
-3. **Strings** - String literals in yellow
-   - **Escape sequences** - `\n`, `\t`, `\xHH` highlighted in bold purple
-4. **Comments** - Single and block comments in gray
-5. **Numbers** - Integer, hex, binary, octal in purple
-6. **Operators** - `+`, `-`, `*`, `/`, `=` in orange
-7. **Function calls** - Functions followed by `(` in blue
-8. **Labels** - Goto labels (line-start identifier + `:`) in bold pink
-9. **Constants** - `ALL_CAPS` identifiers in purple
-10. **Type suffixes** - `_t` or `_T` endings in green
-11. **Preprocessor** - `#define`, `#include` in pink
+## Examples and verification
 
-### Block Comment Scrolling
+examples/syntax contains C, Markdown, Python, JavaScript, HTML with embedded CSS/JavaScript,
+shell, JSON, and YAML examples. Expected token colors were captured from an independent engine.
+The shared corpus is checked against every bundled definition, including Markdown.
 
-CupidFM maintains comment state across scrolling:
-- If you scroll into the middle of a block comment, it's still highlighted correctly
-- The highlighter scans backwards to determine initial state
+    make CC=clang
+    make test CC=clang
 
-## Creating Custom Syntax Files
+The syntax tests compile all 158 definitions, compare their token-color output with the
+checked-in expectations, check multiline and clipped rendering, and assert default backgrounds.
+These examples are regression coverage, not proof that every possible input has identical output.
 
-### File Naming
+tools/convert_syntax.py converts a syntax source directory with PyYAML. It preserves rule
+precedence, expands includes, copies the license, and records input hashes in syntax/manifest.json.
+PyYAML is a conversion-time dependency; CupidFM does not need it at runtime.
 
-Name your syntax file: `<language>.cupidconf`
+    python3 tools/convert_syntax.py /path/to/syntax syntax --license-file /path/to/LICENSE
 
-Examples:
-- `python.cupidconf` for Python
-- `javascript.cupidconf` for JavaScript
-- `rust.cupidconf` for Rust
+The theme-format catalog uses the neutral name colorscheme and the .theme extension; its rule
+behavior is preserved. The converter accepts --style-definition to reproduce this adaptation.
 
-### Basic Template
-
-```ini
-# Language name
-language = python
-
-# File extensions (comma-separated)
-extensions = .py, .pyw, .pyi
-
-# Keywords - control flow and main language keywords
-keywords = if, else, elif, for, while, def, class, return, break, continue
-
-# Statements - modifiers and declarations
-statements = import, from, as, with, pass, yield, async, await, lambda
-
-# Types - built-in types
-types = int, str, float, bool, list, dict, tuple, set, None
-
-# Constants - built-in constants
-constants = True, False, None, __name__, __main__
-
-# Preprocessor directives (if applicable)
-preprocessor = 
-
-# Comment delimiters
-line_comment = #
-block_comment_start = """
-block_comment_end = """
-
-# String delimiters
-string_delim = "
-char_delim = '
-
-# Preprocessor character (e.g., # for C)
-preprocessor_char = 
-
-# Colors (optional - defaults to Monokai theme)
-color_keyword = #e87d3e
-color_type = #b4d273
-color_string = #e5b567
-color_comment = #797979
-color_number = #9e86c8
-color_preprocessor = #b05279
-color_operator = #e87d3e
-color_function = #6c99bb
-```
-
-## Configuration Options
-
-### Required Fields
-
-| Field | Description | Example |
-|-------|-------------|---------|
-| `language` | Language name (informational) | `python` |
-| `extensions` | Comma-separated file extensions | `.py, .pyw` |
-
-### Keyword Categories
-
-| Field | Usage | Example |
-|-------|-------|---------|
-| `keywords` | Control flow (bold highlight) | `if, for, while` |
-| `statements` | Modifiers/declarations | `import, const, let` |
-| `types` | Type keywords | `int, string, void` |
-| `constants` | Built-in constants | `true, false, NULL` |
-| `preprocessor` | Preprocessor directive names | `define, include` |
-
-### Comment Configuration
-
-| Field | Description | Example |
-|-------|-------------|---------|
-| `line_comment` | Single-line comment start | `//` or `#` |
-| `block_comment_start` | Block comment start | `/*` or `"""` |
-| `block_comment_end` | Block comment end | `*/` or `"""` |
-
-### String Configuration
-
-| Field | Description | Example |
-|-------|-------------|---------|
-| `string_delim` | String quote character | `"` |
-| `char_delim` | Character quote | `'` |
-| `preprocessor_char` | Preprocessor trigger | `#` |
-
-### Color Customization
-
-Colors can be specified in hex (`#RRGGBB`) or RGB (`R,G,B`) format:
-
-```ini
-# Hex format
-color_keyword = #e87d3e
-color_type = #b4d273
-
-# RGB format
-color_keyword = 232,125,62
-color_type = 180,210,115
-```
-
-Available color fields:
-- `color_keyword` - Keywords (orange)
-- `color_type` - Types (green)
-- `color_string` - Strings (yellow)
-- `color_comment` - Comments (gray)
-- `color_number` - Numbers/constants (purple)
-- `color_preprocessor` - Preprocessor (pink)
-- `color_operator` - Operators (orange)
-- `color_function` - Functions (blue)
-
-## Example: Python Syntax
-
-```ini
-# Python Syntax Highlighting
-language = python
-extensions = .py, .pyw, .pyi
-
-# Control flow
-keywords = if, elif, else, for, while, def, class, return, break, continue, pass
-
-# Declarations and modifiers
-statements = import, from, as, with, yield, async, await, lambda, global, nonlocal
-
-# Types
-types = int, str, float, bool, list, dict, tuple, set, frozenset, bytes, bytearray
-
-# Constants
-constants = True, False, None, NotImplemented, Ellipsis
-
-# Comments
-line_comment = #
-block_comment_start = """
-block_comment_end = """
-
-# Strings
-string_delim = "
-char_delim = '
-
-# Monokai colors
-color_keyword = #e87d3e
-color_type = #b4d273
-color_string = #e5b567
-color_comment = #797979
-color_number = #9e86c8
-color_function = #6c99bb
-```
-
-## Example: JavaScript Syntax
-
-```ini
-# JavaScript Syntax Highlighting
-language = javascript
-extensions = .js, .jsx, .mjs, .cjs
-
-keywords = if, else, switch, case, default, for, while, do, break, continue, return, function, async, await, yield, try, catch, finally, throw
-
-statements = const, let, var, class, extends, import, export, from, as, new, typeof, instanceof, delete, void, in, of
-
-types = Array, Object, String, Number, Boolean, Symbol, Map, Set, Promise, Function, RegExp, Date, Error
-
-constants = true, false, null, undefined, NaN, Infinity
-
-line_comment = //
-block_comment_start = /*
-block_comment_end = */
-
-string_delim = "
-char_delim = '
-
-color_keyword = #e87d3e
-color_type = #b4d273
-color_string = #e5b567
-color_comment = #797979
-color_number = #9e86c8
-color_function = #6c99bb
-```
-
-## Tips for Writing Syntax Files
-
-### Performance
-
-1. **Keep lists short** - Limit each category to ~50 items max
-2. **Test with real files** - Use actual code samples
-3. **Avoid very long lines** - Excessive keywords cause slowdown
-
-### Accuracy
-
-1. **Order matters** - More specific patterns first
-2. **Use comments** - Document your choices with `# comments`
-3. **Test edge cases** - Nested comments, strings with escapes
-
-### File Extensions
-
-Include all common variations:
-
-```ini
-# C/C++
-extensions = .c, .h, .cpp, .hpp, .cc, .cxx, .hxx, .C, .H
-
-# Python
-extensions = .py, .pyw, .pyi
-
-# Shell
-extensions = .sh, .bash, .zsh
-```
-
-## Monokai Color Scheme
-
-The default Monokai theme uses:
-
-| Element | Hex | RGB | Example |
-|---------|-----|-----|---------|
-| Keywords | `#e87d3e` | 232,125,62 | `if`, `for` |
-| Types | `#b4d273` | 180,210,115 | `int`, `char` |
-| Strings | `#e5b567` | 229,181,103 | `"hello"` |
-| Comments | `#797979` | 121,121,121 | `// comment` |
-| Numbers | `#9e86c8` | 158,134,200 | `42`, `0xFF` |
-| Preprocessor | `#b05279` | 176,82,121 | `#include` |
-| Functions | `#6c99bb` | 108,153,187 | `printf()` |
-
-## Troubleshooting
-
-### Syntax File Not Loading
-
-**Problem:** New language not highlighting
-
-**Solutions:**
-1. Check file is in `~/.cupidfm/syntax/`
-2. Ensure it has `.cupidconf` extension
-3. Verify `extensions` field matches your file
-4. Restart CupidFM
-
-### Colors Not Showing
-
-**Problem:** Text is all one color
-
-**Solutions:**
-1. Check terminal supports 256 colors:
-   ```bash
-   echo $TERM  # Should show xterm-256color
-   ```
-2. Try a different terminal emulator
-3. Verify color fields are set correctly
-
-### Performance Issues
-
-**Problem:** Slow when opening files
-
-**Solutions:**
-1. Reduce number of keywords/types
-2. Remove very long keyword lists
-3. Test with smaller files first
-
-### Highlighting Incomplete
-
-**Problem:** Some syntax not highlighted
-
-**Checklist:**
-- [ ] All required fields present (`language`, `extensions`)
-- [ ] At least one keyword/type/statement category filled
-- [ ] Delimiters correct for language
-- [ ] Test file extension matches
-
-## Advanced Features
-
-### Typedef Detection
-
-C/C++ syntax automatically highlights type names after `typedef struct { ... }`:
-
-```c
-typedef struct {
-    int x;
-    int y;
-} Point;  // "Point" highlighted as type
-```
-
-### Escape Sequences
-
-String escapes are highlighted distinctly:
-
-```c
-printf("Hello\nWorld\t");  // \n and \t highlighted
-printf("\x41\x42");        // \x41 and \x42 highlighted
-```
-
-### Uppercase Constants
-
-Identifiers in `ALL_CAPS` are highlighted as constants:
-
-```c
-#define MAX_SIZE 1024     // MAX_SIZE highlighted
-const int BUFFER_LEN = 256;  // BUFFER_LEN highlighted
-```
-
----
-
-**Navigate:** [← Configuration](Configuration-Guide) | [Next: Plugin System →](Plugin-System)
+The adapted engine and definitions retain their MIT notice in syntax/LICENSE.
