@@ -58,3 +58,10 @@ The current `main` source preserves file formatting and stages saves before repl
 The destination directory must allow temporary-file creation. Saving checks for changes made while staging but does not lock out other writers or eliminate the final check/replace race. Power-loss durability of the directory entry is not guaranteed.
 
 The tests cover byte preservation, editing and undo metadata, injected allocation and save failures, permissions, symlinks, hard links, competing destinations and temporary-file cleanup.
+
+## Browser rename
+
+On [feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements),
+renaming refuses an existing destination, including a dangling symbolic link or an empty directory.
+Linux uses an atomic rename with replacement disabled. An unchanged name succeeds only if the source
+still exists. A selected item keeps its selection under the new path after a successful rename.
