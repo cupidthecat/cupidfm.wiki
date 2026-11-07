@@ -13,6 +13,7 @@ CupidFM is a terminal file manager with directory navigation, text and image pre
 ## Reference
 
 - [File operations](File-Operations) and [file operation safety](File-Operation-Safety).
+- [Openers and batch operations](Openers-and-Renaming): MIME rules, open-with, reviewed rename and creation lists.
 - [Plugins](Plugin-System): hooks, file manager APIs, and editor access.
 - [Syntax highlighting](Syntax-Highlighting): language definitions.
 - [Development](Development): tests, vector ownership, and preview caches.
@@ -20,6 +21,5 @@ CupidFM is a terminal file manager with directory navigation, text and image pre
 - [Libraries and builds](Libraries-and-Builds): source pins, archive formats, Git status, and validation.
 
 Build with `make -j`, then run `./cupidfm` or `./cupidfm /path/to/directory`. The browser guide covers [feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements), where new configurations use Vim keys and q exits. The original profile uses F1; existing configurations keep their bindings.
-
 
 The [reference and roadmap](Reference) contains the detailed material moved out of the README.

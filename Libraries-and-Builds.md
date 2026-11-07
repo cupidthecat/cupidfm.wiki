@@ -1,14 +1,27 @@
 # Libraries and builds
 
-CupidFM keeps each project library in its own `lib/<name>/` folder. [`lib/sources.json`](https://github.com/cupidthecat/cupidfm/blob/main/lib/sources.json) records the upstream commit for each snapshot. Update the original library first, test it there, then refresh the snapshot and run CupidFM's integration tests.
+CupidFM keeps each project library in its own `lib/<name>/` folder. [`lib/sources.json`](https://github.com/cupidthecat/cupidfm/blob/feature/browser-improvements/lib/sources.json) records the upstream commit for each snapshot. Update the original library first, test it there, then refresh the snapshot and run CupidFM's integration tests.
 
 | Library | Purpose | Reference |
 | --- | --- | --- |
 | CupidArchive | Archive listing and compressed previews | [Wiki](https://github.com/cupidthecat/cupidarchive/wiki) |
+| CupidMIME | Bounded byte detection, with libmagic refinement | [Wiki](https://github.com/cupidthecat/cupidMIME/wiki) |
 | CupidConf | Configuration parsing | [Wiki](https://github.com/cupidthecat/cupidconf/wiki) |
 | CupidGit | Working tree status against the index | [Wiki](https://github.com/cupidthecat/cupidgit/wiki) |
 | CupidImage | Image decoding and terminal rendering | [Repository](https://github.com/cupidthecat/cupidimage) |
 | CupidScript | Plugins and host APIs | [Wiki](https://github.com/cupidthecat/cupidscript/wiki) |
+
+## MIME routing
+
+CupidFM uses CupidMIME for recognized binary formats and supported XML subtypes. SVG stays an
+image; XHTML, Atom, and RSS keep text previews. Generic XML and dynamic ELF allow libmagic to
+refine the result. ELF relocatable objects, executables, and core dumps have specific types.
+The ELF header cannot by itself distinguish shared libraries from position-independent
+executables. libmagic also supplies source-language types, descriptions, and encodings.
+
+The native detector skips directories, FIFOs, and device nodes. The preview dispatcher also
+rejects special files, regardless of their extension. CupidMIME's wiki records the format
+checks and limits; a detected type does not validate the whole file.
 
 ## Archive previews
 
@@ -40,7 +53,7 @@ python3 tools/verify_library_sources.py
 
 To also check the pinned commits against local upstream clones, pass `--upstream-root /path/to/library-clones`. The clone folder names must match the library names in `lib/sources.json`.
 
-All five libraries and CupidFM share the requested LLVM-based `.clang-format` settings. CupidFM and four libraries use clang-format 18; CupidImage pins its formatter version in `.clang-format-version` (23.1.3 for this snapshot). Library formatting is applied upstream, then copied here with the matching source pin. CupidImage now includes its merged decoder/conformance update and the output-equivalent Sixel optimization. CupidFM keeps the complete upstream tree, including the reorganized codec folders and tests. See [Development](Development) for the formatter command.
+All six libraries and CupidFM share the requested LLVM-based `.clang-format` settings. CupidFM and five libraries use clang-format 18; CupidImage pins its formatter version in `.clang-format-version` (23.1.3 for this snapshot). Library formatting is applied upstream, then copied here with the matching source pin. CupidImage now includes its merged decoder/conformance update and the output-equivalent Sixel optimization. CupidFM keeps the complete upstream tree, including the reorganized codec folders and tests. See [Development](Development) for the formatter command.
 
 ## Image preview integration
 
