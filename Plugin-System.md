@@ -78,7 +78,11 @@ Plugins can implement these hooks:
 
 ### `on_load()`
 
-Called when CupidFM starts and the plugin is loaded.
+Called when CupidFM starts and the plugin is loaded. On
+[feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements),
+the initial browser context is populated before this hook runs: cwd, hovered filename,
+cursor, visible entries, and selection are available. With several launch entries, this
+is the first tab's context.
 
 ```cs
 fn on_load() {
