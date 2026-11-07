@@ -14,6 +14,7 @@ CupidFM is a terminal file manager with directory navigation, text and image pre
 
 - [File operations](File-Operations) and [file operation safety](File-Operation-Safety).
 - [Openers and batch operations](Openers-and-Renaming): MIME rules, open-with, reviewed rename and creation lists.
+- [Archive extraction](Archive-Extraction): background jobs, output folders, cancellation, and limits.
 - [Plugins](Plugin-System): hooks, file manager APIs, and editor access.
 - [Syntax highlighting](Syntax-Highlighting): language definitions.
 - [Development](Development): tests, vector ownership, and preview caches.
