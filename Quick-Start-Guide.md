@@ -1,6 +1,12 @@
 # Quick Start Guide
 
-Get up and running with CupidFM in just a few minutes!
+On [feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements), new configurations use the Vim browser profile. See the [browser guide](Browser-Guide) for its
+keys, three-pane layout, persistent selections, and background tasks. The bindings below describe
+the original profile, selected with keymap=cupidfm or --keymap=cupidfm. Existing configurations
+keep that profile unless changed.
+
+
+Start in the current directory or pass a directory path.
 
 ## Starting CupidFM
 

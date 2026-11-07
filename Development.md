@@ -33,3 +33,17 @@ The UI-thread image cache retains four thumbnails with a shared 16 MiB pixel bud
 Thumbnails use premultiplied-alpha interpolation and a maximum dimension of 2,048 pixels. Kitty uses the preview's pixel dimensions and a dedicated image ID. Sixel/Kitty payloads can be replayed when revisiting an unchanged image. ANSI maps the image to character cells with the cell aspect ratio applied. Resize, window movement, input-driven redraws, editor transitions, and plugin modal UI invalidate the display placement without discarding reusable pixels/output. Failed decodes and allocation errors are retried.
 
 The application Makefile watches nested library C files and headers. `python3 tests/test_library_dependencies.py` checks that edits to a nested CupidImage source or header invalidate the archive. New source pins include CupidImage's reorganized codec tree; keep its upstream formatter version from `.clang-format-version` when editing it. First-party CupidFM sources use clang-format 18.
+
+## Browser layout and selection
+
+app_layout.c computes pane bounds independently of ncurses. app_windows.c creates the windows,
+and app_panes.c caches sorted parent and child listings. Directory scans and metadata lookups
+still run on the UI thread.
+
+Selections own full paths independently of visible file attributes. Each tab owns its selection.
+A list revision invalidates the attribute projection after a reload. Plugins receive the same
+selection as file tasks, and iteration callbacks use an owned snapshot.
+
+The layout test covers terminal sizes and pane ratios. Browser session and terminal tests cover
+scroll margins, side-pane clicks, tab isolation, and selections across directories and hidden
+toggles.

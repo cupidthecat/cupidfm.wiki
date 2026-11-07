@@ -6,6 +6,7 @@ CupidFM is a terminal file manager with directory navigation, text and image pre
 
 - [Installation](Installation): dependencies, source builds, startup directories, and tests.
 - [Quick start](Quick-Start-Guide): navigating and using the interface.
+- [Browser guide](Browser-Guide): panes, selection, tabs, tasks, shortcuts, and current limits.
 - [Keyboard shortcuts](Keyboard-Shortcuts): default bindings.
 - [Configuration](Configuration-Guide): settings and key names.
 
@@ -18,7 +19,7 @@ CupidFM is a terminal file manager with directory navigation, text and image pre
 - [Performance](Performance): text preview read budgets and benchmark commands.
 - [Libraries and builds](Libraries-and-Builds): source pins, archive formats, Git status, and validation.
 
-Build with `make -j`, then run `./cupidfm` or `./cupidfm /path/to/directory`. Use F1 to exit with the default configuration.
+Build with `make -j`, then run `./cupidfm` or `./cupidfm /path/to/directory`. The browser guide covers [feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements), where new configurations use Vim keys and q exits. The original profile uses F1; existing configurations keep their bindings.
 
 
 The [reference and roadmap](Reference) contains the detailed material moved out of the README.

@@ -1,6 +1,12 @@
 # Keyboard Shortcuts
 
-Complete reference of all keyboard shortcuts in CupidFM. All keybindings are configurable via `~/.cupidfmrc`.
+On [feature/browser-improvements](https://github.com/cupidthecat/cupidfm/tree/feature/browser-improvements), new configurations use the Vim browser profile. See the [browser guide](Browser-Guide) for its
+keys, three-pane layout, persistent selections, and background tasks. The bindings below describe
+the original profile, selected with keymap=cupidfm or --keymap=cupidfm. Existing configurations
+keep that profile unless changed.
+
+
+These tables cover the original browser profile and the editor. Original-profile and editor bindings are configurable via `~/.cupidfmrc`.
 
 ## Navigation
 
